@@ -6,8 +6,10 @@ import { api, type ApiMandate, type ApiPlan } from "@/lib/api";
 import { payflow } from "@/lib/lazy-payflow";
 import { Money } from "@/components/Money";
 import { metaFor } from "@/lib/token";
+import type { TokenMeta } from "@/lib/format";
 import { config } from "@/lib/config";
 import { Notice } from "@/components/ui";
+import type { SignXdr } from "@/lib/payflow-core";
 
 export function MandatePlanChangeModal({
   mandate,
@@ -65,7 +67,7 @@ export function MandatePlanChangeModal({
     setBusy(true);
     setError(null);
     try {
-      await payflow.upgrade_mandate(address, signXdr, mandate.id, selectedPlanId);
+      await payflow.upgradeMandate(address, signXdr, mandate.id, selectedPlanId);
       onSuccess();
       onClose();
     } catch (err) {
