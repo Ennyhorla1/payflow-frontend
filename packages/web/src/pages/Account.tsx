@@ -22,7 +22,7 @@ export const Account: React.FC = () => {
   const [selectedMandate, setSelectedMandate] = useState<Mandate | null>(null);
   const [availablePlans, setAvailablePlans] = useState<Plan[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
-  const [prorationPreview, setProrationPreview] = useState<any | null>(null);
+  const [prorationPreview, setProrationPreview] = useState<{ currency: string; nextChargeAmount: number; effectiveDate: string } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -31,7 +31,7 @@ export const Account: React.FC = () => {
     fetch('/api/account/mandates')
       .then((res) => res.json())
       .then((data) => setMandates(data))
-      .catch((err) => setError('Failed to load mandates'));
+      .catch(() => setError('Failed to load mandates'));
   }, []);
 
   const handleOpenChangePlan = async (mandate: Mandate) => {
@@ -43,7 +43,7 @@ export const Account: React.FC = () => {
       const res = await fetch(`/api/merchants/${mandate.merchantId}/plans`);
       const plans = await res.json();
       setAvailablePlans(plans);
-    } catch (err) {
+    } catch {
       setError('Failed to load available plans');
     }
   };
@@ -62,7 +62,7 @@ export const Account: React.FC = () => {
       });
       const preview = await res.json();
       setProrationPreview(preview);
-    } catch (err) {
+    } catch {
       setError('Failed to load proration preview');
     }
   };
@@ -89,8 +89,8 @@ export const Account: React.FC = () => {
       setSelectedMandate(null);
       setSelectedPlan(null);
       setProrationPreview(null);
-    } catch (err: any) {
-      setError(err.message || 'An error occurred');
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'An error occurred');
     } finally {
       setLoading(false);
     }
@@ -128,8 +128,11 @@ export const Account: React.FC = () => {
             {availablePlans.map((plan) => (
               <div 
                 key={plan.id} 
+                role="button"
+                tabIndex={0}
                 className={`plan-card ${selectedPlan?.id === plan.id ? 'selected' : ''}`}
                 onClick={() => handleSelectPlan(plan)}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleSelectPlan(plan); } }}
               >
                 <h4>{plan.name}</h4>
                 <p>{plan.currency} {plan.amount / 100} / {plan.interval}</p>

@@ -18,9 +18,9 @@ export function MandatePlanChangeModal({
   onSuccess,
 }: {
   mandate: ApiMandate;
-  metas: any;
+  metas: Map<string, TokenMeta>;
   address: string;
-  signXdr: any;
+  signXdr: SignXdr;
   onClose: () => void;
   onSuccess: () => void;
 }) {
