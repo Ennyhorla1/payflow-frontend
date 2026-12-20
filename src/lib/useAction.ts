@@ -1,9 +1,13 @@
 import { useCallback, useRef, useState } from "react";
 
+export type TransactionStep = 1 | 2 | 3 | 4 | 5;
+
 export type ActionState = {
   busy: boolean;
   error: string | null;
   done: boolean;
+  step?: TransactionStep;
+  stepError?: string | null;
 };
 
 export type ActionStates = Record<string, ActionState>;
@@ -12,6 +16,8 @@ export const EMPTY_ACTION_STATE: ActionState = {
   busy: false,
   error: null,
   done: false,
+  step: undefined,
+  stepError: null,
 };
 
 export function getActionState(
