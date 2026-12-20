@@ -16,7 +16,6 @@ export const EMPTY_ACTION_STATE: ActionState = {
   busy: false,
   error: null,
   done: false,
-  step: undefined,
   stepError: null,
 };
 

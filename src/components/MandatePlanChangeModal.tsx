@@ -65,7 +65,7 @@ export function MandatePlanChangeModal({
     setBusy(true);
     setError(null);
     try {
-      await payflow.upgradeMandate(address, signXdr, mandate.id, selectedPlanId);
+      await payflow.upgrade_mandate(address, signXdr, mandate.id, selectedPlanId);
       onSuccess();
       onClose();
     } catch (err) {

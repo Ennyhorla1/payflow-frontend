@@ -2,7 +2,7 @@
 
 import { useI18n } from "@/i18n/provider";
 import { Money } from "@/components/Money";
-import type { TokenMeta } from "@/lib/token";
+import type { TokenMeta } from "@/lib/format";
 
 export function LowBalanceWarning({
   vaultBalance,
