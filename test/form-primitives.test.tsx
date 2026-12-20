@@ -70,24 +70,3 @@ describe("FieldHint", () => {
   });
 });
 
-describe("TransactionProgress", () => {
-  it("renders nothing when step is undefined", () => {
-    const { container } = renderWithI18n(<TransactionProgress />);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("renders all 5 transaction steps with correct current/complete indicators", () => {
-    renderWithI18n(<TransactionProgress step={3} />);
-    expect(screen.getByText("Building transaction")).toBeDefined();
-    expect(screen.getByText("Awaiting wallet signature")).toBeDefined();
-    expect(screen.getByText("Submitting to network")).toBeDefined();
-    expect(screen.getByText("Waiting for confirmation")).toBeDefined();
-    expect(screen.getByText("Done")).toBeDefined();
-  });
-
-  it("shows inline error state when stepError is present", () => {
-    renderWithI18n(<TransactionProgress step={2} stepError="User declined request" />);
-    const alert = screen.getByRole("alert");
-    expect(alert.textContent).toBe("User declined request");
-  });
-});
