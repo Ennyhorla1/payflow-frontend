@@ -138,7 +138,7 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     render(<MandatesPage />);
 
     await waitFor(() => {
-      expect(screen.getByText("Mandate #1")).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Mandate # 1" })).toBeTruthy();
     });
 
     expect(screen.getByText("Gold Tier")).toBeTruthy();
@@ -214,7 +214,9 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     apiMock.charges.mockResolvedValue({ charges: [] });
     payflowMock.getPlan.mockResolvedValue(null);
     const { container } = render(<MandatesPage />);
-    await screen.findByText("Mandate #1");
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Mandate # 1" })).toBeTruthy();
+    });
     const badge = container.querySelector("[data-grace]");
     expect(badge?.getAttribute("data-grace")).toBe("open");
     expect(badge?.textContent).toContain("Grace period ends in 3 days");
@@ -228,7 +230,9 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     apiMock.charges.mockResolvedValue({ charges: [] });
     payflowMock.getPlan.mockResolvedValue(null);
     const { container } = render(<MandatesPage />);
-    await screen.findByText("Mandate #1");
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Mandate # 1" })).toBeTruthy();
+    });
     expect(container.querySelector("[data-grace]")).toBeNull();
   });
 
@@ -258,7 +262,9 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     });
 
     render(<MandatesPage />);
-    expect(await screen.findByText("Mandate #1")).toBeTruthy();
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Mandate # 1" })).toBeTruthy();
+    });
     expect(screen.getByText("#10000")).toBeTruthy();
     expect(screen.getByText("#10009")).toBeTruthy();
     expect(screen.queryByText("#10010")).toBeNull();

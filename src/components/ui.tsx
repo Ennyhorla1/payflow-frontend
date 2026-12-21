@@ -11,6 +11,37 @@ import{ shortAddress } from "@/lib/format";
 import { LABEL_MAX_LENGTH, saveLabel, useAddressLabel } from "@/lib/labels";
 import { useOrgName } from "@/lib/toml";
 
+export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: string }> }) {
+  const { t: tr } = useI18n();
+  return (
+    <nav aria-label={tr("Breadcrumbs")} className="mb-4 text-sm text-muted">
+      <ol className="flex flex-wrap items-center gap-2">
+        {items.map((item, idx) => {
+          const isLast = idx === items.length - 1;
+          return (
+            <li key={idx} className="flex items-center gap-2">
+              {idx > 0 && (
+                <span aria-hidden="true" className="text-edge">
+                  /
+                </span>
+              )}
+              {item.href && !isLast ? (
+                <a href={item.href} className="hover:text-accent hover:underline">
+                  {tr(item.label)}
+                </a>
+              ) : (
+                <span className="font-medium text-fg" aria-current={isLast ? "page" : undefined}>
+                  {tr(item.label)}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 export function Panel({
   id,
   title,
@@ -527,6 +558,63 @@ export function TxLink({ hash }: { hash: string }) {
       </a>
       <CopyButton value={value} label={label} />
     </span>
+  );
+}
+
+export function TransactionProgress({
+  step,
+  stepError,
+}: {
+  step?: 1 | 2 | 3 | 4 | 5;
+  stepError?: string | null;
+}) {
+  const { t: tr } = useI18n();
+  if (!step) return null;
+
+  const steps = [
+    { num: 1, label: tr("Building transaction") },
+    { num: 2, label: tr("Awaiting wallet signature") },
+    { num: 3, label: tr("Submitting to network") },
+    { num: 4, label: tr("Waiting for confirmation") },
+    { num: 5, label: tr("Done") },
+  ];
+
+  return (
+    <div className="my-4 space-y-2 rounded-lg border border-edge p-3" aria-live="polite">
+      {steps.map((s) => {
+        const isCurrent = step === s.num;
+        const isComplete = step > s.num;
+        const hasError = isCurrent && Boolean(stepError);
+
+        return (
+          <div key={s.num} className="flex flex-col">
+            <div className="flex items-center gap-2 text-sm transition-all motion-safe:duration-300">
+              <span
+                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-medium transition-all ${
+                  hasError
+                    ? "bg-danger text-white"
+                    : isComplete
+                    ? "bg-accent text-white"
+                    : isCurrent
+                    ? "bg-accent/20 text-accent ring-2 ring-accent"
+                    : "bg-fg/10 text-muted"
+                }`}
+              >
+                {isComplete ? "✓" : s.num}
+              </span>
+              <span className={isCurrent ? "font-medium text-fg" : isComplete ? "text-fg" : "text-muted"}>
+                {s.label}
+              </span>
+            </div>
+            {isCurrent && stepError && (
+              <p role="alert" className="ml-8 mt-1 text-xs text-danger">
+                {stepError}
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
