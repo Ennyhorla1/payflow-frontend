@@ -18,6 +18,7 @@ import { metaFor, useTokenMetas } from "@/lib/token";
 import { checkChargeLimit } from "@/lib/subscribe-confirmation";
 import {
   AddressLink,
+  Breadcrumbs,
   Empty,
   MerchantAccount,
   Notice,
@@ -162,6 +163,13 @@ function MerchantCatalogue() {
   return (
     <div className="space-y-6">
       <div>
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Merchant", href: `/m/?address=${merchant}` },
+            { label: merchant },
+          ]}
+        />
         <h1 className="text-2xl font-semibold tracking-tight">
           <MerchantAccount value={merchant} />
         </h1>
