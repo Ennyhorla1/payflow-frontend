@@ -138,7 +138,7 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     render(<MandatesPage />);
 
     await waitFor(() => {
-      expect(screen.getAllByText("Mandate #1").length).toBeGreaterThan(0);
+      expect(screen.getByRole("heading", { name: "Mandate # 1" })).toBeTruthy();
     });
 
     expect(screen.getByText("Gold Tier")).toBeTruthy();
