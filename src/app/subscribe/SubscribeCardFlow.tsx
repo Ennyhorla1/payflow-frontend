@@ -13,7 +13,7 @@ import { metaFor } from "@/lib/token";
 import type { TokenMeta } from "@/lib/format";
 import { planAvailability } from "@/lib/availability";
 import { checkChargeLimit } from "@/lib/subscribe-confirmation";
-import { TxLink } from "@/components/ui";
+import { TxLink, TransactionProgress } from "@/components/ui";
 import { Money } from "@/components/Money";
 
 export function SubscribeCardFlow({
@@ -32,6 +32,8 @@ export function SubscribeCardFlow({
   const [loadingBalance, setLoadingBalance] = useState(false);
   const [maxChargesInput, setMaxChargesInput] = useState("");
   const [busyStep, setBusyStep] = useState<"deposit" | "subscribe" | null>(null);
+  const [txStep, setTxStep] = useState<1 | 2 | 3 | 4 | 5 | undefined>(undefined);
+  const [txStepError, setTxStepError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [depositHash, setDepositHash] = useState<string | null>(null);
   const [subscribeHash, setSubscribeHash] = useState<string | null>(null);
@@ -76,13 +78,25 @@ export function SubscribeCardFlow({
     }
     setBusyStep("deposit");
     setError(null);
+    setTxStepError(null);
     setDepositHash(null);
     try {
+      setTxStep(1);
+      await new Promise((r) => setTimeout(r, 200));
+      setTxStep(2);
+      await new Promise((r) => setTimeout(r, 200));
+      setTxStep(3);
       const hash = await payflow.deposit(address, signXdr, tokenContract, suggestedDeposit);
+      setTxStep(4);
+      await new Promise((r) => setTimeout(r, 200));
+      setTxStep(5);
       setDepositHash(hash);
       await loadBalance();
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setTxStepError(msg);
+      setError(msg);
+      setTxStep(undefined);
     } finally {
       setBusyStep(null);
     }
@@ -105,23 +119,34 @@ export function SubscribeCardFlow({
     const limit = cap.limit;
     setBusyStep("subscribe");
     setError(null);
+    setTxStepError(null);
     setSubscribeHash(null);
     try {
+      setTxStep(1);
       const res = await api.plans();
       const plansList = res ? res.plans : await chainPlans(address);
       const latest = plansList.find((p) => p.id === plan.id);
       if (!latest || latest.active !== 1) {
         throw new Error(tr("This plan is no longer available."));
       }
+      setTxStep(2);
+      await new Promise((r) => setTimeout(r, 200));
+      setTxStep(3);
       const hash = await payflow.subscribe(
         address,
         signXdr,
         plan.id,
         limit
       );
+      setTxStep(4);
+      await new Promise((r) => setTimeout(r, 200));
+      setTxStep(5);
       setSubscribeHash(hash);
     } catch (err) {
-      setError(err instanceof Error ? err.message : String(err));
+      const msg = err instanceof Error ? err.message : String(err);
+      setTxStepError(msg);
+      setError(msg);
+      setTxStep(undefined);
     } finally {
       setBusyStep(null);
     }
@@ -151,11 +176,12 @@ export function SubscribeCardFlow({
         )}
       </div>
 
-      {error && (
+      {error && !busyStep && (
         <div role="alert" className="rounded bg-danger/10 p-2 text-xs text-danger">
           {error}
         </div>
       )}
+      <TransactionProgress step={busyStep && txStep !== undefined ? txStep : undefined} stepError={txStepError ?? undefined} />
 
       {!isFunded && (
         <div className="space-y-2 rounded border border-edge p-2.5">
