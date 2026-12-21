@@ -181,7 +181,7 @@ export function SubscribeCardFlow({
           {error}
         </div>
       )}
-      <TransactionProgress step={busyStep ? txStep : undefined} stepError={txStepError} />
+      <TransactionProgress step={busyStep && txStep !== undefined ? txStep : undefined} stepError={txStepError} />
 
       {!isFunded && (
         <div className="space-y-2 rounded border border-edge p-2.5">
