@@ -30,7 +30,7 @@ import {
 import { GracePeriodBadge } from "@/components/GracePeriodBadge";
 import { InfoTip } from "@/components/Tooltip";
 import dynamic from "next/dynamic";
-// removed unused confirmTitle import
+import { confirmTitle } from "@/lib/confirm-title";
 
 // Only rendered once the visitor asks to cancel or end the mandate.
 const ConfirmDialog = dynamic(
