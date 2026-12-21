@@ -95,6 +95,7 @@ export const Account: React.FC = () => {
       setLoading(false);
     }
   };
+  void loading;
 
   return (
     <div className="account-page">
