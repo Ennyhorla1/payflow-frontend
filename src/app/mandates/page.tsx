@@ -240,6 +240,16 @@ function MandateDetailsInner() {
   const currentAmount = hasDiscount ? discountedAmount(rawAmount, discBps) : rawAmount;
 
   return (
+    <main className="max-w-4xl mx-auto px-4 py-8 space-y-8">
+      <nav aria-label="Breadcrumb" className="text-sm text-muted">
+        <ol className="flex items-center gap-2">
+          <li><Link href="/" className="hover:underline">{tr("Home")}</Link></li>
+          <li aria-hidden="true">›</li>
+          <li><Link href="/account" className="hover:underline">{tr("Account")}</Link></li>
+          <li aria-hidden="true">›</li>
+          <li className="text-fg font-medium" aria-current="page">{tr("Mandate #{0}", { "0": mandate.id })}</li>
+        </ol>
+      </nav>
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -577,6 +587,7 @@ function MandateDetailsInner() {
         )}
       </Panel>
     </div>
+    </main>
   );
 }
 
