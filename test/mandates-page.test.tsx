@@ -300,7 +300,7 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     render(<MandatesPage />);
 
     await waitFor(() => {
-      expect(screen.getByText("Mandate #1")).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Mandate # 1" })).toBeTruthy();
     });
 
     // Merchant can charge when due
@@ -317,7 +317,7 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     render(<MandatesPage />);
 
     await waitFor(() => {
-      expect(screen.getByText("Mandate #1")).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Mandate # 1" })).toBeTruthy();
     });
 
     const cancelBtn = screen.getByRole("button", { name: /Cancel subscription/i });
@@ -361,7 +361,7 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     render(<MandatesPage />);
 
     await waitFor(() => {
-      expect(screen.getByText("Mandate #1")).toBeTruthy();
+      expect(screen.getByRole("heading", { name: "Mandate # 1" })).toBeTruthy();
     });
 
     fireEvent.click(screen.getByRole("button", { name: /Cancel subscription/i }));
