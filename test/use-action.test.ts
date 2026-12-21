@@ -137,7 +137,7 @@ describe("useAction hook", () => {
       resolve1("first");
       await p1;
     });
-    expect(result.current.states.key).toEqual({ busy: false, error: null, done: true });
+    expect(result.current.states.key).toEqual({ busy: false, error: null, done: true, stepError: null });
 
     let p3!: Promise<string | undefined>;
     let p4!: Promise<string | undefined>;
@@ -151,6 +151,6 @@ describe("useAction hook", () => {
       reject1(new Error("stale error"));
       await p3;
     });
-    expect(result.current.states.key).toEqual({ busy: false, error: null, done: true });
+    expect(result.current.states.key).toEqual({ busy: false, error: null, done: true, stepError: null });
   });
 });
