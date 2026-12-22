@@ -52,6 +52,16 @@ import { mandateIsPastDue, mandatePastDueUntil, mandatePauseUntil, mandateSuppor
 import { loadPayflow, payflow, server } from "@/lib/lazy-payflow";
 import { mandatePendingTransfer, mandateSupportsTransfer } from "@/lib/payflow-core";
 import { groupMandatesByStatus, mandateStatus } from "@/lib/mandate-status";
+import {
+  applySubscriptionViewParams,
+  filterMandatesByStatus,
+  groupMandatesByMerchant,
+  parseSubscriptionSort,
+  parseSubscriptionStatusFilter,
+  sortMandates,
+  type SubscriptionSort,
+  type SubscriptionStatusFilter,
+} from "@/lib/subscription-view";
 import { createdAtDate, paymentDateRange, paymentRow, sortPaymentsNewestFirst } from "@/lib/payments";
 import {
   buildReceiptData,
@@ -267,6 +277,12 @@ function AccountInner() {
     paramAddress && StrKey.isValidEd25519PublicKey(paramAddress.trim())
       ? paramAddress.trim()
       : null;
+  // Subscription list view controls. Both are mirrored in the URL (?status=,
+  // ?sort=) so a filtered list can be linked and survives a reload.
+  const statusParam = parseSubscriptionStatusFilter(searchParams?.get("status"));
+  const sortParam = parseSubscriptionSort(searchParams?.get("sort"));
+  const [statusFilter, setStatusFilter] = useState<SubscriptionStatusFilter>(statusParam);
+  const [sortBy, setSortBy] = useState<SubscriptionSort>(sortParam);
 
   const { address, networkMismatch, signXdr, connect, connecting, refreshAccount } =
     useWallet();
@@ -1032,10 +1048,42 @@ function AccountInner() {
     () => vaultCommitment(balance, mandates, config.contracts.token),
     [balance, mandates],
   );
+  // Sync the controls if the URL changes externally; primitive values keep
+  // this from firing on every render.
+  useEffect(() => {
+    startTransition(() => {
+      setStatusFilter(statusParam);
+      setSortBy(sortParam);
+    });
+  }, [statusParam, sortParam]);
+
+  /**
+   * Apply a status filter or sort choice and mirror it in the URL. Other
+   * parameters (for example ?address=) are kept intact.
+   */
+  function updateSubscriptionView(next: {
+    status?: SubscriptionStatusFilter;
+    sort?: SubscriptionSort;
+  }) {
+    const status = next.status ?? statusFilter;
+    const sort = next.sort ?? sortBy;
+    setStatusFilter(status);
+    setSortBy(sort);
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    applySubscriptionViewParams(url, { status, sort });
+    window.history.replaceState(null, "", url.toString());
+  }
+
+  /** The filtered and sorted list shown on this page. */
+  const visibleMandates = useMemo(
+    () => sortMandates(filterMandatesByStatus(mandates ?? [], statusFilter), sortBy),
+    [mandates, statusFilter, sortBy],
+  );
   /** The subscription list, split into active/paused/ended sections. */
   const subscriptionGroups = useMemo(
-    () => groupMandatesByStatus(mandates ?? []),
-    [mandates],
+    () => groupMandatesByStatus(visibleMandates),
+    [visibleMandates],
   );
   // Short visible headings, with the full phrase kept for screen readers so a
   // section name is never confused with the "Active subscriptions" stat above.
@@ -1712,6 +1760,60 @@ function AccountInner() {
                 </button>
               </div>
             )}
+            <div className="flex flex-wrap items-end gap-3 rounded-lg border border-edge bg-surface/50 p-3">
+              <div>
+                <label htmlFor="subscription-status-filter" className="label">{tr("Status")}</label>
+                <select
+                  id="subscription-status-filter"
+                  className="input py-1 px-2.5 text-sm"
+                  value={statusFilter}
+                  onChange={(event) =>
+                    updateSubscriptionView({ status: parseSubscriptionStatusFilter(event.target.value) })
+                  }
+                >
+                  <option value="all">{tr("All statuses")}</option>
+                  <option value="active">{tr("Active")}</option>
+                  <option value="paused">{tr("Paused")}</option>
+                  <option value="ended">{tr("Ended")}</option>
+                </select>
+              </div>
+              <div>
+                <label htmlFor="subscription-sort" className="label">{tr("Sort by")}</label>
+                <select
+                  id="subscription-sort"
+                  className="input py-1 px-2.5 text-sm"
+                  value={sortBy}
+                  onChange={(event) =>
+                    updateSubscriptionView({ sort: parseSubscriptionSort(event.target.value) })
+                  }
+                >
+                  <option value="next_charge">{tr("Next charge")}</option>
+                  <option value="amount">{tr("Amount")}</option>
+                </select>
+              </div>
+              <span className="ml-auto text-xs text-muted" aria-live="polite">
+                {tr("Showing {0} of {1} subscriptions", {
+                  "0": formatNumber(visibleMandates.length),
+                  "1": formatNumber(mandates.length),
+                })}
+              </span>
+            </div>
+            {visibleMandates.length === 0 && (
+              <Empty
+                title={tr("No subscriptions match these filters")}
+                action={
+                  <button
+                    type="button"
+                    className="btn-ghost"
+                    onClick={() => updateSubscriptionView({ status: "all" })}
+                  >
+                    {tr("Show all statuses")}
+                  </button>
+                }
+              >
+                {tr("Choose another status or show all subscriptions.")}
+              </Empty>
+            )}
             {subscriptionGroups
               .filter((group) => group.mandates.length > 0)
               .map((group) => (
@@ -1730,14 +1832,51 @@ function AccountInner() {
                       {formatNumber(group.mandates.length)}
                     </span>
                   </h3>
-                  <VirtualList
-                    items={group.mandates}
-                    threshold={100}
-                    itemHeight={180}
-                    keyExtractor={(m) => m.id}
-                    listAriaLabel={tr("{0} subscriptions", { "0": subscriptionGroupTitles[group.key] })}
-                    className="space-y-3"
-                    renderItem={(m) => {
+                  {groupMandatesByMerchant(group.mandates, config.contracts.token).map(
+                    (merchantGroup, merchantIndex) => {
+                      const headingId = `subscription-merchant-${group.key}-${merchantIndex}`;
+                      return (
+                        <div
+                          key={merchantGroup.merchant}
+                          role="group"
+                          aria-labelledby={headingId}
+                          className="space-y-2"
+                        >
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <h4
+                              id={headingId}
+                              className="flex flex-wrap items-center gap-2 text-sm font-medium text-soft"
+                            >
+                              <MerchantAccount value={merchantGroup.merchant} />
+                              <span className="rounded-full bg-fg/10 px-2 py-0.5 text-xs font-medium text-muted">
+                                {formatNumber(merchantGroup.count)}
+                              </span>
+                            </h4>
+                            <span className="text-xs text-muted">
+                              {tr("Total")}{" "}
+                              {merchantGroup.totals.map((total, index) => (
+                                <span key={total.token} className="tabular-nums">
+                                  {index > 0 ? " + " : ""}
+                                  <Money
+                                    amount={total.amount}
+                                    meta={metaFor(metas, total.token)}
+                                    digits={4}
+                                  />
+                                </span>
+                              ))}
+                            </span>
+                          </div>
+                          <VirtualList
+                            items={merchantGroup.mandates}
+                            threshold={100}
+                            itemHeight={180}
+                            keyExtractor={(m) => m.id}
+                            listAriaLabel={tr("{0} subscriptions for {1}", {
+                              "0": subscriptionGroupTitles[group.key],
+                              "1": shortAddress(merchantGroup.merchant),
+                            })}
+                            className="space-y-3"
+                            renderItem={(m) => {
                 const terminal = m.status === "Cancelled" || m.status === "Completed";
                 const meta = metaFor(metas, m.token ?? config.contracts.token);
                 const resumeAt = mandatePauseUntil(m);
@@ -2296,7 +2435,11 @@ function AccountInner() {
                   </div>
                 );
               }}
-                  />
+                          />
+                        </div>
+                      );
+                    },
+                  )}
                 </section>
               ))}
           </div>
