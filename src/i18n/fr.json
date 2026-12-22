@@ -1135,5 +1135,14 @@
   "Copy connected wallet address": "Copier l’adresse du portefeuille connecté",
   "Disconnect": "Déconnecter",
   "Wallet address copied": "Adresse du portefeuille copiée",
-  "Could not copy the wallet address": "Impossible de copier l’adresse du portefeuille"
+  "Could not copy the wallet address": "Impossible de copier l’adresse du portefeuille",
+  "{0} — subscription mandate": "{0} — mandat d’abonnement",
+  "Cancellation": "Annulation",
+  "Subscription summary": "Récapitulatif de l’abonnement",
+  "Keep a plain-text copy of these mandate terms for your records.": "Conservez une copie en texte brut de ces conditions de mandat pour vos archives.",
+  "Copy summary": "Copier le récapitulatif",
+  "Copy mandate summary": "Copier le récapitulatif du mandat",
+  "Summary copied to clipboard": "Récapitulatif copié dans le presse-papiers",
+  "Could not copy the summary": "Impossible de copier le récapitulatif",
+  "{0} ({1})": "{0} ({1})"
 }

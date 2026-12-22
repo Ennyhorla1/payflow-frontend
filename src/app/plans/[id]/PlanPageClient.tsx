@@ -8,7 +8,8 @@ import Link from "next/link";
 import { api, type ApiMandate, type ApiPlan } from "@/lib/api";
 import { chainMandatesFor, chainPlans, planChargeRow, type PlanCharge } from "@/lib/chain";
 import { planAvailability } from "@/lib/availability";
-import { checkChargeLimit } from "@/lib/subscribe-confirmation";
+import { checkChargeLimit, subscribeReadiness } from "@/lib/subscribe-confirmation";
+import { SIGNATURE_CANCELLED_MESSAGE } from "@/lib/signature-error";
 import { config } from "@/lib/config";
 // The SDK-backed contract module loads on demand, so the Stellar SDK
 // stays out of this route's first-load bundle.
@@ -19,6 +20,7 @@ import { AddressDisplay } from "@/components/AddressDisplay";
 import { AddressLink, Badge, Empty, Notice, Panel, SkeletonPlanDetail, TimeAgo, TxLink } from "@/components/ui";
 import { Money } from "@/components/Money";
 import { InfoTip } from "@/components/Tooltip";
+import { SignatureRejectedNotice } from "@/components/SignatureRejectedNotice";
 import { cursorPage, TABLE_PAGE_SIZE } from "@/lib/pagination";
 import { metaFor, useTokenMetas } from "@/lib/token";
 
@@ -48,6 +50,7 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
   const [maxCharges, setMaxCharges] = useState("");
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string | null>(null);
+  const [retryLimit, setRetryLimit] = useState<number | null>(null);
   const [feeBps, setFeeBps] = useState<number | null>(null);
   const [feeUnavailable, setFeeUnavailable] = useState(false);
 
@@ -157,9 +160,21 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
     ? "This plan is closed to new subscriptions."
     : availability.reason;
   const tokenMeta = metaFor(tokenMetas, plan.token);
-  const chargeLimitCheck = checkChargeLimit(maxCharges);
+  const readiness = subscribeReadiness({
+    address,
+    networkMismatch,
+    planReason: unavailable,
+    maxCharges,
+  });
+  const chargeLimitCheck = readiness.chargeLimit;
+  const reasonIds = [
+    readiness.walletReason ? "plan-wallet-reason" : null,
+    readiness.networkReason ? "plan-network-reason" : null,
+    unavailable ? "plan-availability" : null,
+    !chargeLimitCheck.ok ? "plan-charge-limit-error" : null,
+  ].filter((id): id is string => id !== null);
 
-  async function subscribe() {
+  async function subscribe(limitOverride?: number) {
     if (!address) {
       setError(tr("Connect a wallet first."));
       return;
@@ -173,11 +188,13 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
       setError(blocked);
       return;
     }
-    if (!chargeLimitCheck.ok) {
+    const check = checkChargeLimit(maxCharges);
+    const limit = limitOverride ?? (check.ok ? check.limit : null);
+    if (limit === null) {
       document.getElementById("plan-charge-limit")?.focus();
       return;
     }
-    const limit = chargeLimitCheck.limit;
+    setRetryLimit(limit);
     setBusy(true);
     setError(null);
     setDone(null);
@@ -200,6 +217,7 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
         return signXdr(xdr, description);
       }, subscribePlanId, limit);
       setDone(hash);
+      setRetryLimit(null);
       setMaxCharges("");
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -213,7 +231,16 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
       {direct && (
         <Notice tone="info">{tr("Reading this plan directly from the contract — the indexer is not reachable, so charge history may be incomplete.")}</Notice>
       )}
-      {error && <Notice tone="error" role="alert">{translateMessage(error)}</Notice>}
+      {error === SIGNATURE_CANCELLED_MESSAGE && retryLimit !== null ? (
+        <SignatureRejectedNotice
+          onRetry={() => {
+            setError(null);
+            void subscribe(retryLimit);
+          }}
+        />
+      ) : error ? (
+        <Notice tone="error" role="alert">{translateMessage(error)}</Notice>
+      ) : null}
       {done && (
         <Notice tone="ok" role="status">{tr("Subscribed. Transaction")}{" "}<TxLink hash={done} />
         </Notice>
@@ -337,6 +364,16 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
         <p className="text-sm text-muted">{tr("Open a mandate against this plan. Fund your vault on the")}{" "}
           <Link href="/account" className="text-accent hover:underline">{tr("account page")}</Link>{" "}{tr("first, or charges will fail for lack of balance.")}</p>
         {unavailable && <p id="plan-availability" className="text-sm text-muted">{unavailable}</p>}
+        {readiness.walletReason && (
+          <p id="plan-wallet-reason" className="mt-1 text-xs text-muted">
+            {tr(readiness.walletReason)}
+          </p>
+        )}
+        {readiness.networkReason && (
+          <p id="plan-network-reason" className="mt-1 text-xs text-muted">
+            {tr(readiness.networkReason)}
+          </p>
+        )}
         <div className="flex flex-wrap items-end gap-3">
           <div className="max-[359px]:w-full max-[359px]:min-w-0 min-w-[12rem] flex-1">
             <label className="label" htmlFor="plan-charge-limit">{tr("Charge limit (0 = open-ended)")}</label>
@@ -355,7 +392,7 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
                 // reach Subscribe.
                 if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
                 e.preventDefault();
-                if (!busy && address && !networkMismatch && unavailable === null) {
+                if (!busy && readiness.ready) {
                   void subscribe();
                 }
               }}
@@ -369,8 +406,8 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
           <button
             type="button"
             className="btn-primary"
-            disabled={busy || !address || networkMismatch || unavailable !== null}
-            aria-describedby={unavailable ? "plan-availability" : undefined}
+            disabled={busy || !readiness.ready}
+            aria-describedby={reasonIds.length > 0 ? reasonIds.join(" ") : undefined}
             onClick={() => void subscribe()}
           >
             {busy

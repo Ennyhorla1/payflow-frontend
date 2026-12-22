@@ -149,3 +149,41 @@ export function checkChargeLimit(raw: string | undefined): ChargeLimitCheck {
   if (!Number.isSafeInteger(limit)) return { ok: false, message: CHARGE_LIMIT_MESSAGE };
   return { ok: true, limit };
 }
+
+interface SubscribeReadinessInput {
+  address: string | null | undefined;
+  networkMismatch: boolean;
+  planReason: string | null;
+  maxCharges: string | undefined;
+}
+
+/**
+ * What still blocks a subscribe button, in the order the subscriber should fix
+ * it. The button and its reasons are derived from the same check, so the two
+ * cannot disagree: an invalid cap, a missing wallet, a wrong network or an
+ * unavailable plan always disables the button and names itself.
+ */
+export function subscribeReadiness({
+  address,
+  networkMismatch,
+  planReason,
+  maxCharges,
+}: SubscribeReadinessInput) {
+  const walletReason = address ? null : "Connect a wallet first.";
+  const networkReason = networkMismatch
+    ? "Switch your wallet to the correct network first."
+    : null;
+  const chargeLimit = checkChargeLimit(maxCharges);
+  const limitReason = chargeLimit.ok ? null : chargeLimit.message;
+  const reasons = [walletReason, networkReason, planReason, limitReason].filter(
+    (reason): reason is string => reason !== null,
+  );
+  return {
+    ready: reasons.length === 0,
+    walletReason,
+    networkReason,
+    planReason,
+    chargeLimit,
+    reasons,
+  };
+}

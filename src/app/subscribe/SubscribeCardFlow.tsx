@@ -12,9 +12,11 @@ import { useWallet } from "@/lib/wallet";
 import { metaFor } from "@/lib/token";
 import type { TokenMeta } from "@/lib/format";
 import { planAvailability } from "@/lib/availability";
-import { checkChargeLimit } from "@/lib/subscribe-confirmation";
+import { checkChargeLimit, subscribeReadiness } from "@/lib/subscribe-confirmation";
+import { SIGNATURE_CANCELLED_MESSAGE } from "@/lib/signature-error";
 import { TxLink } from "@/components/ui";
 import { Money } from "@/components/Money";
+import { SignatureRejectedNotice } from "@/components/SignatureRejectedNotice";
 
 export function SubscribeCardFlow({
   plan,
@@ -33,6 +35,7 @@ export function SubscribeCardFlow({
   const [maxChargesInput, setMaxChargesInput] = useState("");
   const [busyStep, setBusyStep] = useState<"deposit" | "subscribe" | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [rejectedStep, setRejectedStep] = useState<"deposit" | "subscribe" | null>(null);
   const [depositHash, setDepositHash] = useState<string | null>(null);
   const [subscribeHash, setSubscribeHash] = useState<string | null>(null);
 
@@ -75,11 +78,13 @@ export function SubscribeCardFlow({
       return;
     }
     setBusyStep("deposit");
+    setRejectedStep("deposit");
     setError(null);
     setDepositHash(null);
     try {
       const hash = await payflow.deposit(address, signXdr, tokenContract, suggestedDeposit);
       setDepositHash(hash);
+      setRejectedStep(null);
       await loadBalance();
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
@@ -104,6 +109,7 @@ export function SubscribeCardFlow({
     }
     const limit = cap.limit;
     setBusyStep("subscribe");
+    setRejectedStep("subscribe");
     setError(null);
     setSubscribeHash(null);
     try {
@@ -120,6 +126,7 @@ export function SubscribeCardFlow({
         limit
       );
       setSubscribeHash(hash);
+      setRejectedStep(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -127,10 +134,21 @@ export function SubscribeCardFlow({
     }
   }
 
-  const cap = checkChargeLimit(maxChargesInput);
   const unavailable = plan.active !== 1
     ? "This plan is closed to new subscriptions."
     : planAvailability(plan, now).reason;
+  const readiness = subscribeReadiness({
+    address,
+    networkMismatch,
+    planReason: unavailable,
+    maxCharges: maxChargesInput,
+  });
+  const cap = readiness.chargeLimit;
+  const reasonIds = [
+    readiness.walletReason ? `flow-wallet-${plan.id}` : null,
+    readiness.networkReason ? `flow-network-${plan.id}` : null,
+    !cap.ok ? `max-charges-error-${plan.id}` : null,
+  ].filter((id): id is string => id !== null);
 
   if (unavailable) {
     return (
@@ -151,11 +169,19 @@ export function SubscribeCardFlow({
         )}
       </div>
 
-      {error && (
+      {error === SIGNATURE_CANCELLED_MESSAGE && rejectedStep ? (
+        <SignatureRejectedNotice
+          onRetry={() => {
+            setError(null);
+            if (rejectedStep === "deposit") void handleDeposit();
+            else void handleSubscribe();
+          }}
+        />
+      ) : error ? (
         <div role="alert" className="rounded bg-danger/10 p-2 text-xs text-danger">
           {error}
         </div>
-      )}
+      ) : null}
 
       {!isFunded && (
         <div className="space-y-2 rounded border border-edge p-2.5">
@@ -216,6 +242,16 @@ export function SubscribeCardFlow({
             </p>
           )}
         </div>
+        {readiness.walletReason && (
+          <p id={`flow-wallet-${plan.id}`} className="text-xs text-muted">
+            {tr(readiness.walletReason)}
+          </p>
+        )}
+        {readiness.networkReason && (
+          <p id={`flow-network-${plan.id}`} className="text-xs text-muted">
+            {tr(readiness.networkReason)}
+          </p>
+        )}
         {subscribeHash ? (
           <div className="text-xs text-accent">
             {tr("Subscribed successfully!")} <TxLink hash={subscribeHash} />
@@ -225,7 +261,10 @@ export function SubscribeCardFlow({
             type="button"
             className="btn-primary w-full text-xs py-1.5"
             onClick={() => void handleSubscribe()}
-            disabled={busyStep !== null || (!isFunded && !depositHash)}
+            disabled={
+              busyStep !== null || !readiness.ready || (!isFunded && !depositHash)
+            }
+            aria-describedby={reasonIds.length > 0 ? reasonIds.join(" ") : undefined}
           >
             {busyStep === "subscribe" ? tr("Subscribing…") : tr("Open Mandate")}
           </button>
