@@ -81,7 +81,7 @@ export function LowBalanceWarning({
           onClick={onDepositClick}
           className="btn-primary text-xs"
         >
-          {tr("Top up vault")}
+          {tr("Add vault funds")}
         </button>
       ) : null}
     </aside>

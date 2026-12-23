@@ -1159,7 +1159,6 @@
   "Your vault balance (": "Your vault balance (",
   ") will not cover the next due charge of ": ") will not cover the next due charge of ",
   ". Top up your vault to avoid charge failures.": ". Top up your vault to avoid charge failures.",
-  "Top up vault": "Top up vault",
   "Change plan for subscription #{0}": "Change plan for subscription #{0}",
   "Loading available plans…": "Loading available plans…",
   "No other active plans available from this merchant.": "No other active plans available from this merchant.",
@@ -1182,5 +1181,6 @@
   "Prorated charge now": "Prorated charge now",
   "Next scheduled charge": "Next scheduled charge",
   "Moving to a pricier plan charges the difference for the rest of this billing cycle now. The billing date does not change.": "Moving to a pricier plan charges the difference for the rest of this billing cycle now. The billing date does not change.",
-  "Nothing is charged or refunded now. The new price applies from the next scheduled charge.": "Nothing is charged or refunded now. The new price applies from the next scheduled charge."
+  "Nothing is charged or refunded now. The new price applies from the next scheduled charge.": "Nothing is charged or refunded now. The new price applies from the next scheduled charge.",
+  "Add vault funds": "Add vault funds"
 }

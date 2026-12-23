@@ -278,7 +278,7 @@ describe("Mandate details page (/mandates/?id=N) (#10)", () => {
     render(<MandatesPage />);
 
     await waitFor(() => {
-      expect(screen.getByText("Mandate #99")).toBeTruthy();
+      expect(screen.getByRole("heading", { level: 1, name: "Mandate #99" })).toBeTruthy();
     });
 
     expect(chainMock.chainMandate).toHaveBeenCalledWith(expect.any(String), 99);

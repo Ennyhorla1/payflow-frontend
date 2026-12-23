@@ -1159,7 +1159,6 @@
   "Your vault balance (": "Le solde de votre coffre (",
   ") will not cover the next due charge of ": ") ne couvrira pas le prochain prélèvement dû de ",
   ". Top up your vault to avoid charge failures.": ". Rechargez votre coffre pour éviter les échecs de prélèvement.",
-  "Top up vault": "Recharger le coffre",
   "Change plan for subscription #{0}": "Changer l'offre pour l'abonnement n°{0}",
   "Loading available plans…": "Chargement des offres disponibles…",
   "No other active plans available from this merchant.": "Aucune autre offre active disponible auprès de ce marchand.",
@@ -1182,5 +1181,6 @@
   "Prorated charge now": "Prélèvement au prorata maintenant",
   "Next scheduled charge": "Prochain prélèvement prévu",
   "Moving to a pricier plan charges the difference for the rest of this billing cycle now. The billing date does not change.": "Passer à une offre plus chère prélève dès maintenant la différence pour le reste du cycle de facturation. La date de facturation ne change pas.",
-  "Nothing is charged or refunded now. The new price applies from the next scheduled charge.": "Rien n’est prélevé ni remboursé maintenant. Le nouveau prix s’applique dès le prochain prélèvement prévu."
+  "Nothing is charged or refunded now. The new price applies from the next scheduled charge.": "Rien n’est prélevé ni remboursé maintenant. Le nouveau prix s’applique dès le prochain prélèvement prévu.",
+  "Add vault funds": "Ajouter des fonds au coffre"
 }

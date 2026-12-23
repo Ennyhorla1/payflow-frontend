@@ -311,7 +311,7 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
               <tbody>
                 {visibleCharges.map((c) => (
                   <tr key={c.txHash} className="border-t border-edge">
-                    <td className="py-2">{c.mandateId}</td>
+                    <th scope="row" className="py-2 font-normal text-start">{c.mandateId}</th>
                     <td className="py-2">
                       <AddressDisplay value={c.subscriber} />
                     </td>

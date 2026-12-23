@@ -1159,7 +1159,6 @@
   "Your vault balance (": "Ihr Tresorguthaben (",
   ") will not cover the next due charge of ": ") deckt die nächste fällige Abbuchung von ",
   ". Top up your vault to avoid charge failures.": " nicht. Laden Sie Ihren Tresor auf, um fehlgeschlagene Abbuchungen zu vermeiden.",
-  "Top up vault": "Tresor aufladen",
   "Change plan for subscription #{0}": "Angebot für Abo Nr. {0} ändern",
   "Loading available plans…": "Verfügbare Angebote werden geladen…",
   "No other active plans available from this merchant.": "Keine weiteren aktiven Angebote dieses Händlers verfügbar.",
@@ -1182,5 +1181,6 @@
   "Prorated charge now": "Anteilige Abbuchung jetzt",
   "Next scheduled charge": "Nächste geplante Abbuchung",
   "Moving to a pricier plan charges the difference for the rest of this billing cycle now. The billing date does not change.": "Der Wechsel zu einem teureren Angebot belastet jetzt die Differenz für den Rest des Abrechnungszeitraums. Das Abrechnungsdatum ändert sich nicht.",
-  "Nothing is charged or refunded now. The new price applies from the next scheduled charge.": "Es wird jetzt nichts abgebucht oder erstattet. Der neue Preis gilt ab der nächsten geplanten Abbuchung."
+  "Nothing is charged or refunded now. The new price applies from the next scheduled charge.": "Es wird jetzt nichts abgebucht oder erstattet. Der neue Preis gilt ab der nächsten geplanten Abbuchung.",
+  "Add vault funds": "Tresor-Guthaben hinzufügen"
 }
