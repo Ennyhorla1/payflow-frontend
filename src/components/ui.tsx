@@ -20,18 +20,18 @@ export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: st
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
           return (
-            <li key={idx} className="flex items-center gap-2">
+            <li key={idx} className="flex items-center gap-2 min-w-0 max-w-full">
               {idx > 0 && (
                 <span aria-hidden="true" className="text-edge">
                   /
                 </span>
               )}
               {item.href && !isLast ? (
-                <a href={item.href} className="hover:text-accent hover:underline">
+                <a href={item.href} className="hover:text-accent hover:underline break-all">
                   {tr(item.label)}
                 </a>
               ) : (
-                <span className="font-medium text-fg" aria-current={isLast ? "page" : undefined}>
+                <span className="font-medium text-fg break-all" aria-current={isLast ? "page" : undefined}>
                   {tr(item.label)}
                 </span>
               )}
