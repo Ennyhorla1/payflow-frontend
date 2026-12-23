@@ -15,7 +15,7 @@ import { useOrgMeta } from "@/lib/toml";
 export function Breadcrumbs({ items }: { items: Array<{ label: string; href?: string }> }) {
   const { t: tr } = useI18n();
   return (
-    <nav aria-label={tr("Breadcrumbs")} className="mb-4 text-sm text-muted">
+    <nav aria-label={"Breadcrumbs"} className="mb-4 text-sm text-muted">
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
@@ -626,11 +626,11 @@ export function TransactionProgress({
   if (!step) return null;
 
   const steps = [
-    { num: 1, label: tr("Building transaction") },
-    { num: 2, label: tr("Awaiting wallet signature") },
-    { num: 3, label: tr("Submitting to network") },
-    { num: 4, label: tr("Waiting for confirmation") },
-    { num: 5, label: tr("Done") },
+    { num: 1, label: "Building transaction" },
+    { num: 2, label: "Awaiting wallet signature" },
+    { num: 3, label: "Submitting to network" },
+    { num: 4, label: "Waiting for confirmation" },
+    { num: 5, label: "Done" },
   ];
 
   return (

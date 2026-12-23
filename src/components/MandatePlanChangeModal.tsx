@@ -91,26 +91,26 @@ export function MandatePlanChangeModal({
       onConfirm={() => {
         if (selected) onConfirm(selected.id);
       }}
-      title={tr("Change plan for subscription #{0}?", { "0": mandate.id })}
-      confirmLabel={tr("Confirm change plan")}
+      title={`Change plan for subscription #${mandate.id}?`}
+      confirmLabel={"Confirm change plan"}
       busy={busy}
-      busyLabel={tr("Changing plan…")}
+      busyLabel={"Changing plan…"}
       confirmDisabled={selected === null || disabled}
       error={shownError ?? undefined}
     >
       {plans === null ? (
         <p role="status" className="text-sm text-muted">
-          {tr("Loading available plans…")}
+          {"Loading available plans…"}
         </p>
       ) : plans.length === 0 ? (
         <p className="text-sm text-muted">
-          {tr("No other active plans available from this merchant.")}
+          {"No other active plans available from this merchant."}
         </p>
       ) : (
         <div className="space-y-4">
           <div>
             <label className="label" htmlFor={`plan-change-${mandate.id}`}>
-              {tr("Select new plan")}
+              {"Select new plan"}
             </label>
             <select
               id={`plan-change-${mandate.id}`}
@@ -119,7 +119,7 @@ export function MandatePlanChangeModal({
               onChange={(e) => setSelectedId(e.target.value === "" ? null : Number(e.target.value))}
               disabled={busy}
             >
-              <option value="">{tr("Choose a plan…")}</option>
+              <option value="">{"Choose a plan…"}</option>
               {plans.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name || tr("Plan #{0}", { "0": p.id })} ({formatAmount(BigInt(p.amount), meta)})
@@ -132,13 +132,13 @@ export function MandatePlanChangeModal({
             <div className="space-y-2 rounded-lg border border-edge/60 p-4 text-sm" aria-live="polite">
               <dl className="space-y-2">
                 <div className="flex justify-between gap-4">
-                  <dt>{tr("Prorated charge now")}</dt>
+                  <dt>{"Prorated charge now"}</dt>
                   <dd>
                     <Money amount={quote.chargedNow} meta={meta} className="font-semibold" />
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4">
-                  <dt>{tr("Next scheduled charge")}</dt>
+                  <dt>{"Next scheduled charge"}</dt>
                   <dd>
                     <Money amount={quote.nextChargeAmount} meta={meta} className="font-semibold" />
                   </dd>
@@ -146,8 +146,8 @@ export function MandatePlanChangeModal({
               </dl>
               <p className="text-xs text-muted">
                 {quote.direction === "upgrade"
-                  ? tr("Moving to a pricier plan charges the difference for the rest of this billing cycle now. The billing date does not change.")
-                  : tr("Nothing is charged or refunded now. The new price applies from the next scheduled charge.")}
+                  ? "Moving to a pricier plan charges the difference for the rest of this billing cycle now. The billing date does not change."
+                  : "Nothing is charged or refunded now. The new price applies from the next scheduled charge."}
               </p>
             </div>
           )}

@@ -91,7 +91,7 @@ import { VirtualList } from "@/components/VirtualList";
 import { cursorPage, TABLE_PAGE_SIZE } from "@/lib/pagination";
 import { AmountInput } from "@/components/AmountInput";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
-import { MandatePlanChangeModal } from "@/components/MandatePlanChangeModal";
+import dynamic from "next/dynamic";
 import { LowBalanceWarning } from "@/components/LowBalanceWarning";
 import { confirmTitle } from "@/lib/confirm-title";
 import { observeContractRecord } from "@/lib/contract-compat";
@@ -115,6 +115,12 @@ import {
   TxLink,
 } from "@/components/ui";
 import { routes } from "@/lib/routes";
+
+// Only opened from the "Change plan" button, so keep it out of the first-load bundle.
+const MandatePlanChangeModal = dynamic(
+  () => import("@/components/MandatePlanChangeModal").then((module) => module.MandatePlanChangeModal),
+  { ssr: false },
+);
 
 const PaginationControl = lazy(() =>
   import("@/components/Pagination").then((module) => ({
@@ -1814,12 +1820,12 @@ function AccountInner() {
                           type="button"
                           className="btn-ghost"
                           disabled={busy !== null || networkMismatch}
-                          aria-label={tr("Change plan for subscription #{0}", { "0": m.id })}
+                          aria-label={`Change plan for subscription #${m.id}`}
                           onClick={() => {
                             setError(null);
                             setChangePlanFor(m.id);
                           }}
-                        >{tr("Change plan")}</button>
+                        >{"Change plan"}</button>
                         {changePlanFor === m.id && (
                           <MandatePlanChangeModal
                             mandate={m}

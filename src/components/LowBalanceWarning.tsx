@@ -18,7 +18,7 @@ export function LowBalanceWarning({
   error?: string | null;
   onDepositClick?: () => void;
 }) {
-  const { t: tr, formatAmount } = useI18n();
+  const { formatAmount } = useI18n();
 
   if (loading) {
     return (
@@ -27,7 +27,7 @@ export function LowBalanceWarning({
         aria-live="polite"
         className="panel flex items-center justify-between gap-3 border-edge/60 bg-surface/40 p-4 text-sm text-muted animate-pulse"
       >
-        <span>{tr("Checking vault balance for upcoming charges…")}</span>
+        <span>{"Checking vault balance for upcoming charges…"}</span>
       </aside>
     );
   }
@@ -38,7 +38,7 @@ export function LowBalanceWarning({
         role="alert"
         className="panel flex items-center justify-between gap-3 border-danger/40 bg-danger/10 p-4 text-sm text-danger"
       >
-        <span>{tr("Could not verify vault balance for next charge: {0}", { "0": error })}</span>
+        <span>{`Could not verify vault balance for next charge: ${error}`}</span>
       </aside>
     );
   }
@@ -53,7 +53,7 @@ export function LowBalanceWarning({
     return (
       <div className="flex items-center gap-2 text-xs text-muted">
         <span className="inline-block h-2 w-2 rounded-full bg-success" aria-hidden="true" />
-        <span>{tr("Vault balance covers the next due charge.")}</span>
+        <span>{"Vault balance covers the next due charge."}</span>
       </div>
     );
   }
@@ -66,13 +66,10 @@ export function LowBalanceWarning({
     >
       <div>
         <p className="font-semibold">
-          {tr("Low vault balance warning")}
+          {"Low vault balance warning"}
         </p>
         <p className="mt-1 text-xs text-muted">
-          {tr("Your vault balance ({0}) will not cover the next due charge of {1}. Top up your vault to avoid charge failures.", {
-            "0": formatAmount(vaultBalance, meta),
-            "1": formatAmount(nextChargeAmount, meta),
-          })}
+          {`Your vault balance (${formatAmount(vaultBalance, meta)}) will not cover the next due charge of ${formatAmount(nextChargeAmount, meta)}. Top up your vault to avoid charge failures.`}
         </p>
       </div>
       {onDepositClick ? (
@@ -81,7 +78,7 @@ export function LowBalanceWarning({
           onClick={onDepositClick}
           className="btn-primary text-xs"
         >
-          {tr("Add vault funds")}
+          {"Add vault funds"}
         </button>
       ) : null}
     </aside>
