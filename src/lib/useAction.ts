@@ -41,7 +41,7 @@ export function toErrorMessage(err: unknown): string {
   return "Something went wrong.";
 }
 
-export type RunAction = <T>(
+type RunAction = <T>(
   key: string,
   fn: () => Promise<T>,
 ) => Promise<T | undefined>;
