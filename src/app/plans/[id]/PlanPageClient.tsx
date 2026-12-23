@@ -16,7 +16,7 @@ import { payflow } from "@/lib/lazy-payflow";
 import { useWallet } from "@/lib/wallet";
 
 import { AddressDisplay } from "@/components/AddressDisplay";
-import { AddressLink, Badge, Empty, Notice, Panel, SkeletonPlanDetail, TimeAgo, TxLink } from "@/components/ui";
+import { AddressLink, Badge, Breadcrumbs, Empty, Notice, Panel, SkeletonPlanDetail, TimeAgo, TxLink } from "@/components/ui";
 import { Money } from "@/components/Money";
 import { InfoTip } from "@/components/Tooltip";
 import { cursorPage, TABLE_PAGE_SIZE } from "@/lib/pagination";
@@ -209,17 +209,14 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
   }
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8 space-y-8">
-      <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <ol className="flex items-center gap-2">
-          <li><Link href="/" className="hover:underline">{tr("Home")}</Link></li>
-          <li aria-hidden="true">›</li>
-          <li><Link href="/merchant" className="hover:underline">{tr("Merchant")}</Link></li>
-          <li aria-hidden="true">›</li>
-          <li className="text-fg font-medium" aria-current="page">{plan.name || tr("Plan #{0}", { "0": plan.id })}</li>
-        </ol>
-      </nav>
     <div className="space-y-6">
+      <Breadcrumbs
+        items={[
+          { label: "Home", href: "/" },
+          { label: "Merchant", href: `/m/?address=${plan.merchant}` },
+          { label: plan.name || tr("Plan #{0}", { "0": plan.id }) },
+        ]}
+      />
       {direct && (
         <Notice tone="info">{tr("Reading this plan directly from the contract — the indexer is not reachable, so charge history may be incomplete.")}</Notice>
       )}
@@ -394,6 +391,5 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
         </div>
       </Panel>
     </div>
-    </main>
   );
 }

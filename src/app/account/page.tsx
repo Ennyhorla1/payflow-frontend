@@ -84,14 +84,15 @@ import {
   maxDeposit,
 } from "@/lib/format";
 import { buildChargeSchedule, chargeShortfall } from "@/lib/schedule";
-import { computeVaultRunway } from "@/lib/runway";
+import { computeVaultRunway, nextDueCharge } from "@/lib/runway";
 
 import { loadTokenMeta, metaFor, useTokenMetas } from "@/lib/token";
 import { VirtualList } from "@/components/VirtualList";
 import { cursorPage, TABLE_PAGE_SIZE } from "@/lib/pagination";
 import { AmountInput } from "@/components/AmountInput";
-
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { MandatePlanChangeModal } from "@/components/MandatePlanChangeModal";
+import { LowBalanceWarning } from "@/components/LowBalanceWarning";
 import { confirmTitle } from "@/lib/confirm-title";
 import { observeContractRecord } from "@/lib/contract-compat";
 import { ContractVersionNotice } from "@/components/ContractVersionNotice";
@@ -295,6 +296,9 @@ function AccountInner() {
   const [busy, setBusy] = useState<string | null>(null);
   // Cancelling is permanent, so the first click only reveals Keep/Confirm.
   const [confirmCancel, setConfirmCancel] = useState<number | null>(null);
+  // The mandate whose "Change plan" dialog is open. One at a time, like the
+  // cancel confirmation, so a pending write is never ambiguous.
+  const [changePlanFor, setChangePlanFor] = useState<number | null>(null);
   // The mandates a "Cancel all" press would cancel, once they are loaded.
   // Keeping them in state lets the standard confirmation dialog replace the
   // unstyled `window.confirm` that used to guard this irreversible batch.
@@ -1024,6 +1028,10 @@ function AccountInner() {
   const runway = useMemo(() => {
     return computeVaultRunway(balance, mandates, config.contracts.token);
   }, [balance, mandates]);
+  const nextCharge = useMemo(
+    () => nextDueCharge(mandates, config.contracts.token),
+    [mandates],
+  );
   /**
    * How the vault splits between money promised to the next charge of each
    * active mandate and the amount that is freely withdrawable. Null while the
@@ -1361,6 +1369,15 @@ function AccountInner() {
             </span>
           </div>
         </Notice>
+      )}
+
+      {nextCharge && balance !== null && balance < nextCharge.amount && (
+        <LowBalanceWarning
+          vaultBalance={balance}
+          nextChargeAmount={nextCharge.amount}
+          meta={vaultMeta}
+          onDepositClick={() => document.getElementById("amount")?.focus()}
+        />
       )}
 
       <ContractVersionNotice />
@@ -2062,6 +2079,33 @@ function AccountInner() {
                               onClick={() => openPausePicker(m.id)}
                             >{tr("Pause until…")}</button>
                           ))}
+                        <button
+                          type="button"
+                          className="btn-ghost"
+                          disabled={busy !== null || networkMismatch}
+                          aria-label={tr("Change plan for subscription #{0}", { "0": m.id })}
+                          onClick={() => {
+                            setError(null);
+                            setChangePlanFor(m.id);
+                          }}
+                        >{tr("Change plan")}</button>
+                        {changePlanFor === m.id && (
+                          <MandatePlanChangeModal
+                            mandate={m}
+                            metas={metas}
+                            busy={busy === `upgrade-${m.id}`}
+                            error={error}
+                            disabled={networkMismatch}
+                            onCancel={() => setChangePlanFor(null)}
+                            onConfirm={(planId) =>
+                              void run(`upgrade-${m.id}`, () =>
+                                payflow.upgrade(address!, signXdr, m.id, planId),
+                              ).then((ok) => {
+                                if (ok) setChangePlanFor(null);
+                              })
+                            }
+                          />
+                        )}
                         <button
                           type="button"
                           className="btn-ghost text-danger"

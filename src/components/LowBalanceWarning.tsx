@@ -1,10 +1,7 @@
 "use client";
 
 import { useI18n } from "@/i18n/provider";
-import { Money } from "@/components/Money";
 import type { TokenMeta } from "@/lib/format";
-
-export type { TokenMeta };
 
 export function LowBalanceWarning({
   vaultBalance,
@@ -21,7 +18,7 @@ export function LowBalanceWarning({
   error?: string | null;
   onDepositClick?: () => void;
 }) {
-  const { t: tr } = useI18n();
+  const { t: tr, formatAmount } = useI18n();
 
   if (loading) {
     return (
@@ -72,11 +69,10 @@ export function LowBalanceWarning({
           {tr("Low vault balance warning")}
         </p>
         <p className="mt-1 text-xs text-muted">
-          {tr("Your vault balance (")}
-          <Money amount={vaultBalance} meta={meta} className="inline font-medium text-fg" />
-          {tr(") will not cover the next due charge of ")}
-          <Money amount={nextChargeAmount} meta={meta} className="inline font-medium text-fg" />
-          {tr(". Top up your vault to avoid charge failures.")}
+          {tr("Your vault balance ({0}) will not cover the next due charge of {1}. Top up your vault to avoid charge failures.", {
+            "0": formatAmount(vaultBalance, meta),
+            "1": formatAmount(nextChargeAmount, meta),
+          })}
         </p>
       </div>
       {onDepositClick ? (

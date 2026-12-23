@@ -69,4 +69,3 @@ describe("FieldHint", () => {
     expect(container.firstChild).toBeNull();
   });
 });
-

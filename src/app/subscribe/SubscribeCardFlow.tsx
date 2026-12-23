@@ -13,8 +13,9 @@ import { metaFor } from "@/lib/token";
 import type { TokenMeta } from "@/lib/format";
 import { planAvailability } from "@/lib/availability";
 import { checkChargeLimit } from "@/lib/subscribe-confirmation";
-import { TxLink, TransactionProgress } from "@/components/ui";
+import { TransactionProgress, TxLink } from "@/components/ui";
 import { Money } from "@/components/Money";
+import { useTransactionProgress } from "@/lib/useTransactionProgress";
 
 export function SubscribeCardFlow({
   plan,
@@ -32,8 +33,7 @@ export function SubscribeCardFlow({
   const [loadingBalance, setLoadingBalance] = useState(false);
   const [maxChargesInput, setMaxChargesInput] = useState("");
   const [busyStep, setBusyStep] = useState<"deposit" | "subscribe" | null>(null);
-  const [txStep, setTxStep] = useState<1 | 2 | 3 | 4 | 5 | undefined>(undefined);
-  const [txStepError, setTxStepError] = useState<string | null>(null);
+  const progress = useTransactionProgress();
   const [error, setError] = useState<string | null>(null);
   const [depositHash, setDepositHash] = useState<string | null>(null);
   const [subscribeHash, setSubscribeHash] = useState<string | null>(null);
@@ -78,25 +78,21 @@ export function SubscribeCardFlow({
     }
     setBusyStep("deposit");
     setError(null);
-    setTxStepError(null);
     setDepositHash(null);
+    progress.start();
     try {
-      setTxStep(1);
-      await new Promise((r) => setTimeout(r, 200));
-      setTxStep(2);
-      await new Promise((r) => setTimeout(r, 200));
-      setTxStep(3);
-      const hash = await payflow.deposit(address, signXdr, tokenContract, suggestedDeposit);
-      setTxStep(4);
-      await new Promise((r) => setTimeout(r, 200));
-      setTxStep(5);
+      const hash = await payflow.deposit(
+        address,
+        progress.trackSigner(signXdr),
+        tokenContract,
+        suggestedDeposit,
+      );
+      progress.succeed();
       setDepositHash(hash);
       await loadBalance();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setTxStepError(msg);
-      setError(msg);
-      setTxStep(undefined);
+      // The step list shows the failure inline, on the step that failed.
+      progress.fail(err instanceof Error ? err.message : String(err));
     } finally {
       setBusyStep(null);
     }
@@ -119,34 +115,25 @@ export function SubscribeCardFlow({
     const limit = cap.limit;
     setBusyStep("subscribe");
     setError(null);
-    setTxStepError(null);
     setSubscribeHash(null);
+    progress.start();
     try {
-      setTxStep(1);
       const res = await api.plans();
       const plansList = res ? res.plans : await chainPlans(address);
       const latest = plansList.find((p) => p.id === plan.id);
       if (!latest || latest.active !== 1) {
         throw new Error(tr("This plan is no longer available."));
       }
-      setTxStep(2);
-      await new Promise((r) => setTimeout(r, 200));
-      setTxStep(3);
       const hash = await payflow.subscribe(
         address,
-        signXdr,
+        progress.trackSigner(signXdr),
         plan.id,
         limit
       );
-      setTxStep(4);
-      await new Promise((r) => setTimeout(r, 200));
-      setTxStep(5);
+      progress.succeed();
       setSubscribeHash(hash);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      setTxStepError(msg);
-      setError(msg);
-      setTxStep(undefined);
+      progress.fail(err instanceof Error ? err.message : String(err));
     } finally {
       setBusyStep(null);
     }
@@ -176,12 +163,12 @@ export function SubscribeCardFlow({
         )}
       </div>
 
-      {error && !busyStep && (
+      {error && (
         <div role="alert" className="rounded bg-danger/10 p-2 text-xs text-danger">
           {error}
         </div>
       )}
-      <TransactionProgress step={busyStep && txStep !== undefined ? txStep : 1} stepError={txStepError ?? null} />
+      <TransactionProgress step={progress.step} stepError={progress.stepError} />
 
       {!isFunded && (
         <div className="space-y-2 rounded border border-edge p-2.5">
