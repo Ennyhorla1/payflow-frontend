@@ -112,7 +112,7 @@ export function AccountLowBalanceWarning({
       vaultBalance={vaultBalance}
       nextChargeAmount={next.amount}
       meta={meta}
-      onDepositClick={onDepositClick}
+      {...(onDepositClick ? { onDepositClick } : {})}
     />
   );
 }
