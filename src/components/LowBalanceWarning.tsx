@@ -1,7 +1,9 @@
 "use client";
 
 import { useI18n } from "@/i18n/provider";
+import type { ApiMandate } from "@/lib/api";
 import type { TokenMeta } from "@/lib/format";
+import { nextDueCharge } from "@/lib/runway";
 
 export function LowBalanceWarning({
   vaultBalance,
@@ -82,5 +84,35 @@ export function LowBalanceWarning({
         </button>
       ) : null}
     </aside>
+  );
+}
+
+/**
+ * Account-page entry point: finds the next due charge and warns only when the
+ * vault balance will not cover it. Lives here so the account route loads it
+ * lazily instead of carrying it in its first-load bundle.
+ */
+export function AccountLowBalanceWarning({
+  vaultBalance,
+  mandates,
+  vaultToken,
+  meta,
+  onDepositClick,
+}: {
+  vaultBalance: bigint | null;
+  mandates: ApiMandate[] | null;
+  vaultToken: string;
+  meta: TokenMeta;
+  onDepositClick?: () => void;
+}) {
+  const next = nextDueCharge(mandates, vaultToken);
+  if (!next || vaultBalance === null || vaultBalance >= next.amount) return null;
+  return (
+    <LowBalanceWarning
+      vaultBalance={vaultBalance}
+      nextChargeAmount={next.amount}
+      meta={meta}
+      onDepositClick={onDepositClick}
+    />
   );
 }

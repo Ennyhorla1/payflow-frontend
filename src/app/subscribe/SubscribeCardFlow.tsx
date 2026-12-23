@@ -13,7 +13,8 @@ import { metaFor } from "@/lib/token";
 import type { TokenMeta } from "@/lib/format";
 import { planAvailability } from "@/lib/availability";
 import { checkChargeLimit } from "@/lib/subscribe-confirmation";
-import { TransactionProgress, TxLink } from "@/components/ui";
+import { TxLink } from "@/components/ui";
+import { TransactionProgress } from "@/components/TransactionProgress";
 import { Money } from "@/components/Money";
 import { useTransactionProgress } from "@/lib/useTransactionProgress";
 

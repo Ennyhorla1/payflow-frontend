@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from "vitest";
 import { act, cleanup, render, renderHook, screen } from "@testing-library/react";
-import { Breadcrumbs, TransactionProgress } from "@/components/ui";
+import { Breadcrumbs } from "@/components/ui";
+import { TransactionProgress } from "@/components/TransactionProgress";
 import { I18nProvider } from "@/i18n/provider";
 import { useTransactionProgress } from "@/lib/useTransactionProgress";
 

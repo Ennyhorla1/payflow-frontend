@@ -84,7 +84,7 @@ import {
   maxDeposit,
 } from "@/lib/format";
 import { buildChargeSchedule, chargeShortfall } from "@/lib/schedule";
-import { computeVaultRunway, nextDueCharge } from "@/lib/runway";
+import { computeVaultRunway } from "@/lib/runway";
 
 import { loadTokenMeta, metaFor, useTokenMetas } from "@/lib/token";
 import { VirtualList } from "@/components/VirtualList";
@@ -92,7 +92,6 @@ import { cursorPage, TABLE_PAGE_SIZE } from "@/lib/pagination";
 import { AmountInput } from "@/components/AmountInput";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 import dynamic from "next/dynamic";
-import { LowBalanceWarning } from "@/components/LowBalanceWarning";
 import { confirmTitle } from "@/lib/confirm-title";
 import { observeContractRecord } from "@/lib/contract-compat";
 import { ContractVersionNotice } from "@/components/ContractVersionNotice";
@@ -115,6 +114,12 @@ import {
   TxLink,
 } from "@/components/ui";
 import { routes } from "@/lib/routes";
+
+// Rarely shown, so keep it out of the first-load bundle too.
+const AccountLowBalanceWarning = dynamic(
+  () => import("@/components/LowBalanceWarning").then((module) => module.AccountLowBalanceWarning),
+  { ssr: false },
+);
 
 // Only opened from the "Change plan" button, so keep it out of the first-load bundle.
 const MandatePlanChangeModal = dynamic(
@@ -765,10 +770,6 @@ function AccountInner() {
   const runway = useMemo(() => {
     return computeVaultRunway(balance, mandates, config.contracts.token);
   }, [balance, mandates]);
-  const nextCharge = useMemo(
-    () => nextDueCharge(mandates, config.contracts.token),
-    [mandates],
-  );
   /**
    * How the vault splits between money promised to the next charge of each
    * active mandate and the amount that is freely withdrawable. Null while the
@@ -1108,14 +1109,13 @@ function AccountInner() {
         </Notice>
       )}
 
-      {nextCharge && balance !== null && balance < nextCharge.amount && (
-        <LowBalanceWarning
-          vaultBalance={balance}
-          nextChargeAmount={nextCharge.amount}
-          meta={vaultMeta}
-          onDepositClick={() => document.getElementById("amount")?.focus()}
-        />
-      )}
+      <AccountLowBalanceWarning
+        vaultBalance={balance}
+        mandates={mandates}
+        vaultToken={config.contracts.token}
+        meta={vaultMeta}
+        onDepositClick={() => document.getElementById("amount")?.focus()}
+      />
 
       <ContractVersionNotice />
       <SyncLagIndicator />
