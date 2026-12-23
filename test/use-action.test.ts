@@ -32,7 +32,7 @@ describe("mergeActionState", () => {
     const input = {};
     const out = mergeActionState(input, "subscribe", { busy: true });
     expect(out).toEqual({
-      subscribe: { busy: true, error: null, done: false },
+      subscribe: { busy: true, error: null, done: false, stepError: null },
     });
     expect(input).toEqual({});
   });
@@ -65,7 +65,7 @@ describe("mergeActionState", () => {
       error: "boom",
       done: false,
     });
-    expect(out.key).toEqual({ busy: false, error: "boom", done: false });
+    expect(out.key).toEqual({ busy: false, error: "boom", done: false, stepError: null });
   });
 });
 
@@ -103,14 +103,14 @@ describe("useAction hook", () => {
     await act(async () => {
       await result.current.run("test", async () => "ok");
     });
-    expect(result.current.states.test).toEqual({ busy: false, error: null, done: true });
+    expect(result.current.states.test).toEqual({ busy: false, error: null, done: true, stepError: null });
 
     await act(async () => {
       await result.current.run("test", async () => {
         throw new Error("fail");
       });
     });
-    expect(result.current.states.test).toEqual({ busy: false, error: "fail", done: false });
+    expect(result.current.states.test).toEqual({ busy: false, error: "fail", done: false, stepError: null });
 
     act(() => {
       result.current.reset("test");
