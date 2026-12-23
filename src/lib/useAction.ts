@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 
-export type TransactionStep = 1 | 2 | 3 | 4 | 5;
+type TransactionStep = 1 | 2 | 3 | 4 | 5;
 
 export type ActionState = {
   busy: boolean;
