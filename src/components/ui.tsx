@@ -619,8 +619,8 @@ export function TransactionProgress({
   step,
   stepError,
 }: {
-  step?: 1 | 2 | 3 | 4 | 5;
-  stepError?: string | null;
+  step?: 1 | 2 | 3 | 4 | 5 | undefined;
+  stepError?: string | null | undefined;
 }) {
   const { t: tr } = useI18n();
   if (!step) return null;
