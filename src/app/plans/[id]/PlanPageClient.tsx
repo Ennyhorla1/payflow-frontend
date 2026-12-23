@@ -210,9 +210,9 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
   }
 
   return (
-    <main className="max-w-4xl mx-auto px-4 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
       <nav aria-label="Breadcrumb" className="text-sm text-muted">
-        <ol className="flex items-center gap-2">
+        <ol className="flex flex-wrap items-center gap-2">
           <li><Link href="/" className="hover:underline">{tr("Home")}</Link></li>
           <li aria-hidden="true">›</li>
           <li><Link href="/merchant" className="hover:underline">{tr("Merchant")}</Link></li>
@@ -395,6 +395,6 @@ export function PlanPageClient({ planId }: PlanPageClientProps) {
         </div>
       </Panel>
     </div>
-    </main>
+    </div>
   );
 }
