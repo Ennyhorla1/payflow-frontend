@@ -39,7 +39,7 @@ describe("LowBalanceWarning", () => {
     expect(screen.getByRole("status")).toBeTruthy();
     expect(screen.getByText("Low vault balance warning")).toBeTruthy();
     
-    const btn = screen.getByRole("button", { name: "Top up vault" });
+    const btn = screen.getByRole("button", { name: "Add vault funds" });
     fireEvent.click(btn);
     expect(onDeposit).toHaveBeenCalled();
   });
