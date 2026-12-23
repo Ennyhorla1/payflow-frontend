@@ -255,7 +255,7 @@ function MandateDetailsInner() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight">{tr("Mandate #")}{mandate.id}
+            <h1 className="text-2xl font-semibold tracking-tight">{tr("Mandate #")} {mandate.id}
             </h1>
             <Badge status={status} />
             {mandateIsPastDue(mandate) && <GracePeriodBadge until={mandatePastDueUntil(mandate)} />}
