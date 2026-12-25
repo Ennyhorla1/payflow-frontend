@@ -1035,6 +1035,19 @@ describe("MerchantPage deactivate all plans", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
+  it("shows a loading subscriber count instead of zero while plan stats are in flight", async () => {
+    setupActivePlans();
+    apiMock.planStats.mockImplementation(() => new Promise(() => {}));
+
+    render(<MerchantPage />);
+
+    await waitForPlans();
+    fireEvent.click(screen.getAllByRole("button", { name: "Deactivate" })[0]!);
+
+    const dialog = await screen.findByRole("dialog", { name: "Deactivate plan Plan 1?" });
+    expect(within(dialog).getByText("Loading subscriber count…")).toBeTruthy();
+  });
+
 describe("MerchantPage plan stats", () => {
   it("shows the subscriber count on each plan card when stats are readable", async () => {
     setupActivePlans();
@@ -1355,6 +1368,34 @@ describe("MerchantPage duplicate plan action (#279)", () => {
   });
 });
 
+describe("MerchantPage plan create inline validation (#280)", () => {
+  it("marks an over-long plan name invalid and links its clear message", async () => {
+    render(<MerchantPage />);
+    const publish = await fillPrice("1");
+    const nameInput = screen.getByLabelText("Plan name");
+
+    fireEvent.change(nameInput, { target: { value: "x".repeat(65) } });
+
+    expect(nameInput.getAttribute("aria-invalid")).toBe("true");
+    const describedBy = nameInput.getAttribute("aria-describedby");
+    expect(describedBy).toBe("plan-name-error");
+    expect(document.getElementById("plan-name-error")?.textContent).toMatch(/Too long/);
+    expect(publish.disabled).toBe(true);
+  });
+
+  it("asks for a plan name once the field is touched and empty", async () => {
+    render(<MerchantPage />);
+    const publish = await fillPrice("1");
+    const nameInput = screen.getByLabelText("Plan name");
+
+    fireEvent.blur(nameInput);
+
+    expect(screen.getByText("Enter a plan name.")).toBeTruthy();
+    expect(nameInput.getAttribute("aria-invalid")).toBe("true");
+    expect(nameInput.getAttribute("aria-describedby")).toBe("plan-name-error");
+    expect(publish.disabled).toBe(true);
+  });
+});
 /**
  * Issue #538: plan form validates all required fields.
  *
