@@ -11,6 +11,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WalletButton } from "@/components/WalletButton";
+import { WhatsNewPanel } from "@/components/WhatsNewPanel";
 import { PersistentWarningBanner } from "@/components/PersistentWarningBanner";
 import { Activity } from "@/components/Activity";
 import { NetworkMismatchBanner, Notice } from "@/components/ui";
@@ -282,6 +283,7 @@ export function WalletLayoutInner({ children }: { children: React.ReactNode }) {
                 width, so the wrap actually happens inside the viewport. */}
             <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
               <NetworkSwitcher network={network} networks={networks} select={select} />
+              <WhatsNewPanel currentVersion={APP_VERSION} />
               <ThemeToggle />
               <WalletButton />
               <button
