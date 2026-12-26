@@ -11,8 +11,8 @@ import { mandateGroup, type MandateGroupKey } from "./mandate-status";
 export type SubscriptionStatusFilter = "all" | MandateGroupKey;
 export type SubscriptionSort = "next_charge" | "amount";
 
-export const DEFAULT_SUBSCRIPTION_STATUS_FILTER: SubscriptionStatusFilter = "all";
-export const DEFAULT_SUBSCRIPTION_SORT: SubscriptionSort = "next_charge";
+const DEFAULT_SUBSCRIPTION_STATUS_FILTER: SubscriptionStatusFilter = "all";
+const DEFAULT_SUBSCRIPTION_SORT: SubscriptionSort = "next_charge";
 
 /** Read ?status= from the URL; unknown values fall back to "all". */
 export function parseSubscriptionStatusFilter(
@@ -97,7 +97,7 @@ export function sortMandates<T extends { next_charge: number; amount: string }>(
 }
 
 /** One token's summed amount for a merchant, kept in bigint stroops. */
-export interface MerchantTotal {
+interface MerchantTotal {
   token: string;
   amount: bigint;
 }
