@@ -1343,5 +1343,14 @@
   "Some tokens show an estimate derived from settled charges and mandate fee rates because the indexer's per-plan totals were not available.": "Algunos tokens muestran una estimación derivada de los cobros liquidados y de las tasas de comisión de los mandatos porque los totales por plan del indexador no estaban disponibles.",
   "Revenue by token table": "Tabla de ingresos por token",
   "Net revenue split by settlement token, including each token's share of the total.": "Ingresos netos por token de liquidación, incluida la proporción de cada token sobre el total.",
-  "Estimated": "Estimado"
+  "Estimated": "Estimado",
+  "Cancellation": "Cancelación",
+  "Subscription summary": "Resumen de la suscripción",
+  "Keep a plain-text copy of these mandate terms for your records.": "Conserva una copia en texto plano de estas condiciones del mandato para tus registros.",
+  "Copy summary": "Copiar resumen",
+  "Copy mandate summary": "Copiar el resumen del mandato",
+  "Summary copied to clipboard": "Resumen copiado al portapapeles",
+  "Could not copy the summary": "No se pudo copiar el resumen",
+  "{0} ({1})": "{0} ({1})",
+  "{0} — subscription mandate": "{0} — mandato de suscripción"
 }
