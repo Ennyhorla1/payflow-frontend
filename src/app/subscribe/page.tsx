@@ -30,7 +30,9 @@ import { formatUsdEstimate, formatUsdcEstimate, useXlmUsdPrice } from "@/lib/pri
 import { checkChargeLimit, confirmationFor, subscribeReadiness } from "@/lib/subscribe-confirmation";
 import { SIGNATURE_CANCELLED_MESSAGE } from "@/lib/signature-error";
 import { observeContractRecord } from "@/lib/contract-compat";
+import { shouldShowConfetti } from "@/lib/first-subscription";
 import { Empty, MerchantAccount, Notice, Panel, SkeletonPlanCards, TimeAgo, TxLink } from "@/components/ui";
+import { ConfettiCelebration } from "@/components/ConfettiCelebration";
 import { useAction } from "@/lib/useAction";
 import { Search } from "@/components/Search";
 import { SubscriberGuide } from "@/components/SubscriberGuide";
@@ -41,6 +43,8 @@ import { LoadingButton } from "@/components/LoadingButton";
 import { MandateSummary } from "@/components/MandateSummary";
 import { Money } from "@/components/Money";
 import { SignatureRejectedNotice } from "@/components/SignatureRejectedNotice";
+import { PayoutAddress } from "@/components/PayoutAddress";
+import { routes } from "@/lib/routes";
 
 type RetryAction =
   | { kind: "subscribe"; plan: ApiPlan; limit: number; at: number }
@@ -197,7 +201,7 @@ function SubscribeInner() {
     (planId: number) => {
       try {
         if (router && typeof router.prefetch === "function") {
-          router.prefetch(`/subscribe/?plan=${planId}`);
+          router.prefetch(routes.subscribe(planId));
         }
       } catch {
         // ignore
@@ -212,6 +216,8 @@ function SubscribeInner() {
   const periodParam = (searchParams?.get("period") as PlanPeriodOption) || "all";
   const queryParam = searchParams?.get("q") ?? "";
   const tokenParam = searchParams?.get("token") ?? "all";
+  // ?ref=<address> applies a referral to the subscription if the plan supports it.
+  const referralParam = searchParams?.get("ref") ?? null;
 
   const [sort, setSort] = useState<PlanSortOption>(sortParam);
   const [period, setPeriod] = useState<PlanPeriodOption>(periodParam);
@@ -236,6 +242,7 @@ function SubscribeInner() {
   // tracks that an action is running, not which plan or what it returned.
   const [busy, setBusy] = useState<number | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [showConfetti, setShowConfetti] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   // The key of the last subscribe attempt, kept after it finishes so its
   // failure is still readable once no plan is busy any more.
@@ -517,6 +524,7 @@ function SubscribeInner() {
       );
       setDone(hash);
       setLastAttempt(null);
+      if (shouldShowConfetti()) setShowConfetti(true);
       const bal = await payflow.vaultBalance(address ?? config.readSource, address, plan.token);
       setVaultBalances((m) => ({ ...m, [plan.token]: bal }));
     } catch (err) {
@@ -572,6 +580,7 @@ function SubscribeInner() {
         },
         plan.id,
         limit,
+        referralParam ?? undefined,
       );
       setDoneTrial(
         trialSeconds(plan) > 0
@@ -593,6 +602,7 @@ function SubscribeInner() {
         hash,
       });
       setLastAttempt(null);
+      if (shouldShowConfetti()) setShowConfetti(true);
     }
   }
 
@@ -678,10 +688,10 @@ function SubscribeInner() {
           {sharedPlan ? sharedPlan.name || tr("Available plans") : tr("Available plans")}
         </h1>
         <p className="mt-1 text-sm text-muted">{tr("Subscribing opens a mandate. Fund your vault on the")}{" "}
-          <Link href="/account" className="text-accent hover:underline">{tr("account page")}</Link>{" "}{tr("or charges will fail for lack of balance.")}</p>
+          <Link href={routes.account()} className="text-accent hover:underline">{tr("account page")}</Link>{" "}{tr("or charges will fail for lack of balance.")}</p>
         {shared.kind === "plan" && (
           <p className="mt-2 text-sm">
-            <Link href="/subscribe/" className="text-accent hover:underline">
+            <Link href={routes.catalogue()} className="text-accent hover:underline">
               {tr("See all plans")}
             </Link>
           </p>
@@ -713,6 +723,9 @@ function SubscribeInner() {
       ) : error ? (
         <Notice tone="error" role="alert">{translateMessage(error)}</Notice>
       ) : null}
+      {showConfetti && (
+        <ConfettiCelebration onDone={() => setShowConfetti(false)} />
+      )}
       {done && (
         <Notice tone="ok" role="status">{tr("Subscribed. Transaction")}{" "}<TxLink hash={done} />
           {doneTrial && (
@@ -737,7 +750,10 @@ function SubscribeInner() {
       )}
 
       {plans === null ? (
+        <div className="space-y-4">
+          <div className="h-12 w-full rounded-lg bg-fg/5 animate-pulse" />
         <SkeletonPlanCards label={tr("Loading plans")} />
+        </div>
       ) : loadFailed ? (
         <Empty
           title={tr("Could not load plans")}
@@ -757,14 +773,14 @@ function SubscribeInner() {
           <Empty
             title={tr("No plans yet")}
             action={
-              <Link href="/merchant" className="btn-primary">{tr("Publish a plan")}</Link>
+              <Link href={routes.merchant()} className="btn-primary">{tr("Publish a plan")}</Link>
             }
           >{tr("Nothing has been published on this deployment yet. Publish a plan from the merchant page — it is written straight to the contract, so it appears here with or without the indexer.")}</Empty>
         ) : (
           <Empty
             title={tr("No active plans right now")}
             action={
-              <Link href="/merchant" className="btn-primary">{tr("Publish a plan")}</Link>
+              <Link href={routes.merchant()} className="btn-primary">{tr("Publish a plan")}</Link>
             }
           >{tr("Every plan on this list is deactivated, so there is nothing to subscribe to at the moment. Check back later, or publish your own plan from the merchant page.")}</Empty>
         )
@@ -995,6 +1011,10 @@ function SubscribeInner() {
                         <span className="text-muted">{tr("Merchant")}</span>
                         <MerchantAccount value={plan.merchant} />
                       </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <span className="text-muted">{tr("Payout address")}</span>
+                        <PayoutAddress value={plan.merchant} />
+                      </div>
 
                       <div>
                         <label className="label" htmlFor={`limit-${plan.id}`}>{tr("Charge limit (0 = open-ended)")}</label>
@@ -1044,6 +1064,8 @@ function SubscribeInner() {
                                 planAmount={plan.amount}
                                 decimals={meta.decimals}
                                 symbol={meta.symbol}
+                                periodSeconds={plan.period}
+                                feeBps={feeBps}
                                 busy={depositBusy === plan.id}
                                 disabled={depositBusy !== null || !address || networkMismatch}
                                 onDeposit={(amount) => depositFor(plan, amount)}
@@ -1155,11 +1177,29 @@ function SubscribeInner() {
               <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <dt className="text-muted">{tr("First charge")}</dt>
                 <dd>
-                  {confirmation.firstChargeDueNow
-                    ? tr("Due now")
-                    : `${formatDate(confirmation.firstChargeAt)} (${formatWhen(confirmation.firstChargeAt)})`}
+                  <span>
+                    {confirmation.firstChargeDueNow
+                      ? tr("Due now")
+                      : `${formatDate(confirmation.firstChargeAt)} (${formatWhen(confirmation.firstChargeAt)})`}
+                  </span>
+                  <span className="ms-2 text-muted">
+                    · {formatAmount(confirmation.firstChargeAmount, pendingMeta)}
+                  </span>
                 </dd>
               </div>
+              {confirmation.nextChargeAt !== null && confirmation.nextChargeAmount !== null && (
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <dt className="text-muted">{tr("Next charge")}</dt>
+                  <dd>
+                    <time dateTime={new Date(confirmation.nextChargeAt * 1000).toISOString()}>
+                      {formatDate(confirmation.nextChargeAt)} ({formatWhen(confirmation.nextChargeAt)})
+                    </time>
+                    <span className="ms-2 text-muted">
+                      · {formatAmount(confirmation.nextChargeAmount, pendingMeta)}
+                    </span>
+                  </dd>
+                </div>
+              )}
               {confirmation.lastChargeAt !== null && (
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <dt className="text-muted">{tr("Final charge")}</dt>
@@ -1177,6 +1217,12 @@ function SubscribeInner() {
                   ? tr("This cap ends the mandate automatically: its only charge is due {0} ({1}). Once that charge settles, no further charges are taken and the mandate completes — there is nothing left to cancel.", { "0": formatDate(confirmation.lastChargeAt), "1": formatWhen(confirmation.lastChargeAt) })
                   : tr("This cap ends the mandate automatically: the final charge is number {0} of the {1} authorised in total, due {2} ({3}). After it settles, no further charges are taken and the mandate completes. Cancel from your account page before then to stop it sooner.", { "0": confirmation.limit, "1": formatAmount(confirmation.totalCommitment, pendingMeta), "2": formatDate(confirmation.lastChargeAt), "3": formatWhen(confirmation.lastChargeAt) })}
               </p>
+            )}
+            {referralParam && (
+              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                <dt className="text-muted">{tr("Referred by")}</dt>
+                <dd className="mono truncate text-sm">{referralParam}</dd>
+              </div>
             )}
             {confirmation.fee === null && !feeLoading && (
               <p className="mt-3 text-xs text-muted">
