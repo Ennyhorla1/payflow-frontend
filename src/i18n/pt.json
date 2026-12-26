@@ -813,6 +813,7 @@
   "Vault": "Cofre",
   "Vault Balance:": "Saldo do Cofre:",
   "Vault balance": "Saldo do cofre",
+  "Vault balance updated to {0}": "Saldo do cofre atualizado para {0}",
   "Vault balance —": "Saldo do cofre —",
   "Vault history": "Histórico do cofre",
   "Vault history is not available in contract-only mode. It requires the payflow-backend indexer (set NEXT_PUBLIC_API_URL). Deposits, withdrawals and debits still update your on-chain balance; only the event list is missing.": "O histórico do cofre não está disponível no modo somente contrato. Requer o indexador do backend do Payflow (defina NEXT_PUBLIC_API_URL). Depósitos, retiradas e débitos ainda atualizam seu saldo na blockchain; apenas a lista de eventos está faltando.",

@@ -814,6 +814,7 @@
   "Vault": "Coffre",
   "Vault Balance:": "Solde du coffre :",
   "Vault balance": "Solde du coffre",
+  "Vault balance updated to {0}": "Solde du coffre mis à jour : {0}",
   "Vault balance —": "Solde du coffre —",
   "Vault history": "Historique du coffre",
   "Vault history is not available in contract-only mode. It requires the payflow-backend indexer (set NEXT_PUBLIC_API_URL). Deposits, withdrawals and debits still update your on-chain balance; only the event list is missing.": "L’historique du coffre est indisponible en mode contrat seul. Il nécessite l’indexeur payflow-backend (configurez NEXT_PUBLIC_API_URL). Les dépôts, retraits et prélèvements mettent toujours à jour le solde sur la chaîne ; seule la liste des événements manque.",

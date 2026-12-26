@@ -814,6 +814,7 @@
   "Vault": "Vault",
   "Vault Balance:": "Vault Balance:",
   "Vault balance": "Vault balance",
+  "Vault balance updated to {0}": "Vault balance updated to {0}",
   "Vault balance —": "Vault balance —",
   "Vault history": "Vault history",
   "Vault history is not available in contract-only mode. It requires the payflow-backend indexer (set NEXT_PUBLIC_API_URL). Deposits, withdrawals and debits still update your on-chain balance; only the event list is missing.": "Vault history is not available in contract-only mode. It requires the payflow-backend indexer (set NEXT_PUBLIC_API_URL). Deposits, withdrawals and debits still update your on-chain balance; only the event list is missing.",

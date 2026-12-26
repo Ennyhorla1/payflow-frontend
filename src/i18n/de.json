@@ -749,6 +749,7 @@
   "Use the form above to publish your first plan — it is written straight to the contract, so it works with or without the indexer. Subscribers can open a mandate against it as soon as it confirms.": "Verwenden Sie das Formular oben, um Ihr erstes Angebot zu veröffentlichen — es wird direkt in den Vertrag geschrieben und funktioniert mit oder ohne Indexer. Abonnenten können ein Mandat dafür öffnen, sobald es bestätigt ist.",
   "Vault": "Tresor",
   "Vault balance": "Tresorguthaben",
+  "Vault balance updated to {0}": "Tresorguthaben aktualisiert auf {0}",
   "Vault balance —": "Tresorguthaben —",
   "Vault history": "Tresorverlauf",
   "Vault history is not available in contract-only mode. It requires the payflow-backend indexer (set NEXT_PUBLIC_API_URL). Deposits, withdrawals and debits still update your on-chain balance; only the event list is missing.": "Der Tresorverlauf ist im Nur-Vertrags-Modus nicht verfügbar. Er erfordert den payflow-backend-Indexer (setzen Sie NEXT_PUBLIC_API_URL). Einzahlungen, Abhebungen und Belastungen aktualisieren weiterhin Ihr On-Chain-Guthaben; nur die Ereignisliste fehlt.",
