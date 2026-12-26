@@ -1352,5 +1352,19 @@
   "Copy mandate summary": "Copy mandate summary",
   "Summary copied to clipboard": "Summary copied to clipboard",
   "Could not copy the summary": "Could not copy the summary",
-  "{0} ({1})": "{0} ({1})"
+  "{0} ({1})": "{0} ({1})",
+  "1 deactivated plan hidden": "1 deactivated plan hidden",
+  "{0} deactivated plans hidden": "{0} deactivated plans hidden",
+  "Choose how you want to use Payflow": "Choose how you want to use Payflow",
+  "I want to subscribe": "I want to subscribe",
+  "Browse plans and pay on your schedule — you approve each subscription once.": "Browse plans and pay on your schedule — you approve each subscription once.",
+  "I want to charge customers": "I want to charge customers",
+  "Publish a plan and collect recurring payments straight to your wallet.": "Publish a plan and collect recurring payments straight to your wallet.",
+  "Open the merchant dashboard": "Open the merchant dashboard",
+  "Sort by": "Sort by",
+  "Showing {0} of {1} subscriptions": "Showing {0} of {1} subscriptions",
+  "No subscriptions match these filters": "No subscriptions match these filters",
+  "Show all statuses": "Show all statuses",
+  "Choose another status or show all subscriptions.": "Choose another status or show all subscriptions.",
+  "{0} subscriptions for {1}": "{0} subscriptions for {1}"
 }
