@@ -16,7 +16,8 @@ describe("localeFromUrl", () => {
 
   it("returns null for missing or invalid lang params", () => {
     expect(localeFromUrl("")).toBeNull();
-    expect(localeFromUrl("?lang=es")).toBeNull();
+    // "es" is a supported locale now; "it" stands in for an unsupported one.
+    expect(localeFromUrl("?lang=it")).toBeNull();
     expect(localeFromUrl("?lang=")).toBeNull();
     expect(localeFromUrl("?other=fr")).toBeNull();
   });
